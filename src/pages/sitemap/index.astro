@@ -1,0 +1,357 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = await getCollection('posts');
+const games: any[] = [];
+const docs = await getCollection('docs');
+const gallery = await getCollection('gallery');
+
+const sortedPosts = posts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const sortedGames = games.sort((a, b) => b.data.releaseDate.getTime() - a.data.releaseDate.getTime());
+const sortedDocs = docs.sort((a, b) => a.data.order - b.data.order);
+const sortedGallery = gallery.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const totalItems = posts.length + games.length + docs.length + gallery.length;
+---
+
+<BaseLayout title="站点地图" description="所有内容和页面索引">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">站点地图</h1>
+      <p class="page-desc">浏览所有内容分类和页面索引</p>
+      <div class="stats">
+        <span>共 {totalItems} 个内容条目</span>
+      </div>
+    </header>
+
+    <div class="sitemap-grid">
+      <section class="sitemap-section">
+        <div class="section-header">
+          <span class="section-icon">📝</span>
+          <h2 class="section-title">博客文章</h2>
+          <span class="count">{posts.length}</span>
+        </div>
+        <div class="section-links">
+          <a href="/posts" class="view-all">查看全部 →</a>
+        </div>
+        <ul class="item-list">
+          {sortedPosts.slice(0, 10).map(post => (
+            <li>
+              <a href={`/posts/${post.id}`} class="item-link">
+                <span class="item-title">{post.data.title}</span>
+                <span class="item-date">{post.data.pubDate.toLocaleDateString('zh-CN')}</span>
+              </a>
+            </li>
+          ))}
+          {posts.length > 10 && (
+            <li class="more-link">
+              <a href="/posts">还有 {posts.length - 10} 篇更多...</a>
+            </li>
+          )}
+        </ul>
+      </section>
+
+      <section class="sitemap-section">
+        <div class="section-header">
+          <span class="section-icon">🎮</span>
+          <h2 class="section-title">游戏作品</h2>
+          <span class="count">{games.length}</span>
+        </div>
+        <div class="section-links">
+          <a href="/games" class="view-all">查看全部 →</a>
+        </div>
+        <ul class="item-list">
+          {sortedGames.map(game => (
+            <li>
+              <a href={`/games/${game.id}`} class="item-link">
+                <span class="item-title">{game.data.title}</span>
+                <span class="item-tag">{game.data.genre}</span>
+              </a>
+            </li>
+          ))}
+          {games.length === 0 && (
+            <li class="empty">暂无游戏</li>
+          )}
+        </ul>
+      </section>
+
+      <section class="sitemap-section">
+        <div class="section-header">
+          <span class="section-icon">📚</span>
+          <h2 class="section-title">文档中心</h2>
+          <span class="count">{docs.length}</span>
+        </div>
+        <div class="section-links">
+          <a href="/docs" class="view-all">查看全部 →</a>
+        </div>
+        <ul class="item-list">
+          {sortedDocs.map(doc => (
+            <li>
+              <a href={`/docs/${doc.id}`} class="item-link">
+                <span class="item-title">{doc.data.title}</span>
+                <span class="item-tag">{doc.data.category}</span>
+              </a>
+            </li>
+          ))}
+          {docs.length === 0 && (
+            <li class="empty">暂无文档</li>
+          )}
+        </ul>
+      </section>
+
+      <section class="sitemap-section">
+        <div class="section-header">
+          <span class="section-icon">🖼️</span>
+          <h2 class="section-title">图片画廊</h2>
+          <span class="count">{gallery.length}</span>
+        </div>
+        <div class="section-links">
+          <a href="/gallery" class="view-all">查看全部 →</a>
+        </div>
+        <ul class="item-list">
+          {sortedGallery.slice(0, 8).map(img => (
+            <li>
+              <a href={`/gallery?tag=${encodeURIComponent(img.data.tags[0] || '')}`} class="item-link">
+                <span class="item-title">{img.data.title}</span>
+                <span class="item-date">{img.data.date.toLocaleDateString('zh-CN')}</span>
+              </a>
+            </li>
+          ))}
+          {gallery.length > 8 && (
+            <li class="more-link">
+              <a href="/gallery">还有 {gallery.length - 8} 张更多...</a>
+            </li>
+          )}
+          {gallery.length === 0 && (
+            <li class="empty">暂无图片</li>
+          )}
+        </ul>
+      </section>
+    </div>
+
+    <section class="pages-section">
+      <h2 class="section-title">页面索引</h2>
+      <div class="pages-grid">
+        <a href="/" class="page-card">
+          <span class="page-icon">🏠</span>
+          <span class="page-name">首页</span>
+        </a>
+        <a href="/about" class="page-card">
+          <span class="page-icon">👤</span>
+          <span class="page-name">关于</span>
+        </a>
+        <a href="/posts" class="page-card">
+          <span class="page-icon">📝</span>
+          <span class="page-name">博客</span>
+        </a>
+        <a href="/games" class="page-card">
+          <span class="page-icon">🎮</span>
+          <span class="page-name">游戏</span>
+        </a>
+        <a href="/docs" class="page-card">
+          <span class="page-icon">📚</span>
+          <span class="page-name">文档</span>
+        </a>
+        <a href="/gallery" class="page-card">
+          <span class="page-icon">🖼️</span>
+          <span class="page-name">画廊</span>
+        </a>
+        <a href="/rss.xml" class="page-card">
+          <span class="page-icon">📡</span>
+          <span class="page-name">RSS</span>
+        </a>
+        <a href="/sitemap-index.xml" class="page-card">
+          <span class="page-icon">🗺️</span>
+          <span class="page-name">Sitemap</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .page-desc {
+    color: var(--color-text-light);
+    margin-bottom: 0.75rem;
+  }
+
+  .stats {
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+  }
+
+  .sitemap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .sitemap-section {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-icon {
+    font-size: 1.5rem;
+  }
+
+  .section-title {
+    flex: 1;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .count {
+    padding: 0.125rem 0.5rem;
+    background: var(--color-bg-alt);
+    border-radius: 10px;
+    font-size: 0.75rem;
+    color: var(--color-text-light);
+  }
+
+  .section-links {
+    margin-bottom: 1rem;
+  }
+
+  .view-all {
+    font-size: 0.85rem;
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  .view-all:hover {
+    text-decoration: underline;
+  }
+
+  .item-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .item-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-border);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  .item-link:last-child {
+    border-bottom: none;
+  }
+
+  .item-link:hover .item-title {
+    color: var(--color-primary);
+  }
+
+  .item-title {
+    color: var(--color-text);
+    font-size: 0.9rem;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 0.5rem;
+  }
+
+  .item-date,
+  .item-tag {
+    font-size: 0.75rem;
+    color: var(--color-text-light);
+    white-space: nowrap;
+  }
+
+  .item-tag {
+    padding: 0.125rem 0.375rem;
+    background: var(--color-bg-alt);
+    border-radius: 4px;
+  }
+
+  .more-link a,
+  .empty {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    padding: 0.5rem 0;
+    display: block;
+  }
+
+  .pages-section {
+    background: var(--color-bg-alt);
+    border-radius: 12px;
+    padding: 2rem;
+  }
+
+  .pages-section .section-title {
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .pages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1rem;
+  }
+
+  .page-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .page-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+
+  .page-icon {
+    font-size: 1.75rem;
+  }
+
+  .page-name {
+    font-size: 0.85rem;
+    color: var(--color-text);
+    font-weight: 500;
+  }
+</style>

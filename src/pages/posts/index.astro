@@ -1,0 +1,173 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagBadge from '../../components/TagBadge.astro';
+
+const posts = await getCollection('posts');
+const sortedPosts = posts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const allTags = [...new Set(posts.flatMap(p => p.data.tags))].sort();
+---
+
+<BaseLayout title="博客" description="技术文章与博客文章列表">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">博客</h1>
+      <p class="page-desc">技术文章、教程与思考</p>
+
+      {allTags.length > 0 && (
+        <div class="tag-cloud">
+          {allTags.map(tag => (
+            <span class="tag">{tag}</span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    {sortedPosts.length === 0 ? (
+      <div class="empty-state">
+        <p>暂无博客文章</p>
+      </div>
+    ) : (
+      <div class="posts-grid">
+        {sortedPosts.map(post => (
+          <article class="post-card">
+            <header class="post-header">
+              <div class="post-meta-top">
+                <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                  {post.data.pubDate.toLocaleDateString('zh-CN')}
+                </time>
+                {post.data.updatedDate && (
+                  <span class="updated-date">
+                    更新于 {post.data.updatedDate.toLocaleDateString('zh-CN')}
+                  </span>
+                )}
+              </div>
+              <h2 class="post-title">
+                <a href={`/posts/${post.id}`}>{post.data.title}</a>
+              </h2>
+              <p class="post-description">{post.data.description}</p>
+            </header>
+
+            {post.data.tags.length > 0 && (
+              <div class="post-tags">
+                <TagBadge tags={post.data.tags} />
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .page-desc {
+    color: var(--color-text-light);
+    margin-bottom: 1rem;
+  }
+
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    padding: 0.25rem 0.75rem;
+    background: var(--color-bg-alt);
+    border-radius: 16px;
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+  }
+
+  .posts-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .post-card {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: border-color 0.2s;
+  }
+
+  .post-card:hover {
+    border-color: var(--color-primary);
+  }
+
+  .post-header {
+    margin-bottom: 1rem;
+  }
+
+  .post-meta-top {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .post-date {
+    color: var(--color-text-light);
+  }
+
+  .updated-date {
+    color: var(--color-text-light);
+    font-size: 0.8rem;
+  }
+
+  .post-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .post-title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .post-title a:hover {
+    color: var(--color-primary);
+  }
+
+  .post-description {
+    color: var(--color-text-light);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .post-tags {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: var(--color-bg-alt);
+    border-radius: 8px;
+    color: var(--color-text-light);
+  }
+</style>

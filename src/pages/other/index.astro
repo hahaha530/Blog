@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const docs = await getCollection('docs');
+const gallery = await getCollection('gallery');
+
+// 获取工具列表（通过扫描tools目录）
+const tools = [
+  { name: 'JSON 格式化', desc: 'JSON 格式化、压缩、验证', href: '/tools/json-formatter', icon: '📄' },
+  { name: 'Base64 编码', desc: 'Base64 编码与解码', href: '/tools/base64', icon: '🔐' },
+  { name: '时间戳转换', desc: 'Unix 时间戳与日期互转', href: '/tools/timestamp', icon: '🕐' },
+  { name: 'UUID 生成器', desc: '生成 UUID/GUID', href: '/tools/uuid', icon: '🆔' },
+  { name: '哈希计算', desc: 'MD5/SHA1/SHA256 哈希', href: '/tools/hash', icon: '#️⃣' },
+  { name: '颜色选择器', desc: '颜色格式转换', href: '/tools/color-picker', icon: '🎨' },
+  { name: '二维码生成', desc: '生成 QR 二维码', href: '/tools/qrcode', icon: '📱' },
+  { name: '正则测试', desc: '正则表达式测试', href: '/tools/regex', icon: '🔍' },
+  { name: '密码生成', desc: '随机密码生成器', href: '/tools/password-generator', icon: '🔑' },
+  { name: 'Cron 生成', desc: 'Cron 表达式可视化', href: '/tools/cron-generator', icon: '⏰' },
+  { name: 'URL 编码', desc: 'URL 编码与解码', href: '/tools/url-encode', icon: '🔗' },
+  { name: 'HTML 转义', desc: 'HTML 实体编码解码', href: '/tools/html-escaper', icon: '🏷️' },
+];
+
+const gameLinks = [
+  { name: '扫雷', desc: '经典扫雷游戏', href: '/games/minesweeper', icon: '💣' },
+  { name: '2048', desc: '数字合并游戏', href: '/games/2048', icon: '🧩' },
+  { name: '俄罗斯方块', desc: '经典俄罗斯方块', href: '/games/tetris', icon: '🧱' },
+  { name: '贪吃蛇', desc: '童年回忆贪吃蛇', href: '/games/snake', icon: '🐍' },
+];
+---
+
+<BaseLayout title="其他" description="Wiki、游戏、工具、画廊索引">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">📦 其他内容</h1>
+      <p class="page-desc">Wiki、游戏、工具、画廊的快速入口</p>
+    </header>
+
+    <div class="sections">
+      <!-- Wiki -->
+      <section class="section">
+        <h2 class="section-title">
+          <span class="section-icon">📚</span>
+          Wiki 知识库
+        </h2>
+        <p class="section-desc">技术文档与知识整理</p>
+        <a href="/docs" class="section-link">进入 Wiki →</a>
+        <div class="item-count">{docs.length} 篇文章</div>
+      </section>
+
+      <!-- Gallery -->
+      <section class="section">
+        <h2 class="section-title">
+          <span class="section-icon">🖼️</span>
+          画廊
+        </h2>
+        <p class="section-desc">图片作品展示</p>
+        <a href="/gallery" class="section-link">进入画廊 →</a>
+        <div class="item-count">{gallery.length} 张图片</div>
+      </section>
+
+      <!-- Games -->
+      <section class="section">
+        <h2 class="section-title">
+          <span class="section-icon">🎮</span>
+          游戏中心
+        </h2>
+        <p class="section-desc">可玩的 Web 小游戏</p>
+        <div class="game-grid">
+          {gameLinks.map(game => (
+            <a href={game.href} class="game-card">
+              <span class="game-icon">{game.icon}</span>
+              <span class="game-name">{game.name}</span>
+            </a>
+          ))}
+        </div>
+        <a href="/games" class="section-link">更多游戏 →</a>
+      </section>
+
+      <!-- Tools -->
+      <section class="section">
+        <h2 class="section-title">
+          <span class="section-icon">🛠️</span>
+          在线工具
+        </h2>
+        <p class="section-desc">实用的开发工具集</p>
+        <div class="tools-grid">
+          {tools.map(tool => (
+            <a href={tool.href} class="tool-card">
+              <span class="tool-icon">{tool.icon}</span>
+              <span class="tool-name">{tool.name}</span>
+            </a>
+          ))}
+        </div>
+        <a href="/tools" class="section-link">所有工具 →</a>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 900px;
+  }
+
+  .page-header {
+    margin-bottom: 2.5rem;
+    text-align: center;
+  }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .page-desc {
+    color: var(--color-text-light);
+    font-size: 1rem;
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .section {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 1.75rem;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-icon {
+    font-size: 1.5rem;
+  }
+
+  .section-desc {
+    color: var(--color-text-light);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-link {
+    display: inline-block;
+    color: var(--color-primary);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    margin-top: 1rem;
+  }
+
+  .section-link:hover {
+    text-decoration: underline;
+  }
+
+  .item-count {
+    display: inline-block;
+    background: var(--color-bg-alt);
+    color: var(--color-text-light);
+    font-size: 0.8rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    margin-top: 0.75rem;
+  }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .game-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: var(--color-bg-alt);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .game-card:hover {
+    background: var(--color-primary);
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  .game-icon {
+    font-size: 1.5rem;
+  }
+
+  .game-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .tool-card {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--color-bg-alt);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+    color: var(--color-text);
+  }
+
+  .tool-card:hover {
+    background: var(--color-primary);
+    color: white;
+    transform: translateX(4px);
+  }
+
+  .tool-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .tool-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  @media (max-width: 640px) {
+    .game-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tools-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

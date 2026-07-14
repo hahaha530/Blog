@@ -1,0 +1,516 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import TagBadge from '../components/TagBadge.astro';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const games: any[] = [];
+const docs = await getCollection('docs');
+
+// 读取句子配置
+let sentences = [
+  '记录技术探索与思考',
+  '分享编程心得与项目经验',
+  '探索 Web 开发的无限可能',
+  '分享创意的游戏与工具',
+  '记录成长与学习的点滴',
+  '代码是诗，游戏是梦',
+  '在像素间寻找快乐',
+  '让工具提升效率'
+];
+try {
+  const yaml = readFileSync(join(process.cwd(), 'src/data/sentences.yaml'), 'utf-8');
+  const lines = yaml.split('\n').filter(l => l.trim() && !l.trim().startsWith('#'));
+  const sentLines = lines.filter(l => !l.startsWith('sentences:'));
+  if (sentLines.length > 0) {
+    sentences = sentLines.map(l => l.replace(/^\s*-\s*/, '').trim()).filter(Boolean);
+  }
+} catch (e) {}
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('zh-CN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+}
+
+const recentPosts = posts.slice(0, 6);
+
+const stats = [
+  { label: '文章', value: posts.length, icon: '📝', link: '/posts' },
+  { label: 'Wiki', value: docs.length, icon: '📚', link: '/docs' },
+];
+
+const quickLinks = [
+  { name: '博客', desc: '技术文章与思考', icon: '📝', href: '/posts', color: '#3b82f6' },
+  { name: '其他', desc: 'Wiki、游戏、工具', icon: '📦', href: '/other', color: '#22c55e' },
+  { name: '画廊', desc: '图片作品集', icon: '🖼️', href: '/gallery', color: '#ec4899' },
+  { name: '日常', desc: '日常生活记录', icon: '📅', href: '/daily', color: '#f59e0b' },
+  { name: '归档', desc: '文章按年归档', icon: '📁', href: '/archives', color: '#8b5cf6' },
+  { name: '探索', desc: '搜索与发现', icon: '🔍', href: '/explore', color: '#14b8a6' },
+  { name: '关于', desc: '关于我', icon: '👤', href: '/about', color: '#f97316' },
+];
+---
+
+<BaseLayout title="博客首页" description="技术博客 - 记录技术探索与思考">
+  <section class="hero">
+    <div class="hero-content">
+      <h1>我的博客</h1>
+      <p class="hero-subtitle" id="hero-subtitle"></p>
+      <div class="hero-time" id="live-time"></div>
+      <div class="hero-actions">
+        <a href="/posts" class="btn-primary">浏览文章</a>
+        <a href="/games" class="btn-secondary">游戏中心</a>
+      </div>
+    </div>
+    <div class="hero-bg"></div>
+  </section>
+
+  <!-- 统计数据 -->
+  <section class="stats-section">
+    {stats.map(stat => (
+      <a href={stat.link} class="stat-card">
+        <span class="stat-icon">{stat.icon}</span>
+        <span class="stat-value">{stat.value}</span>
+        <span class="stat-label">{stat.label}</span>
+      </a>
+    ))}
+  </section>
+
+  <!-- 快捷入口 -->
+  <section class="quick-links-section">
+    <h2 class="section-title">🚀 快捷入口</h2>
+    <div class="quick-links-grid">
+      {quickLinks.map(link => (
+        <a href={link.href} class="quick-link-card" style={`--card-color: ${link.color}`}>
+          <div class="ql-icon">{link.icon}</div>
+          <div class="ql-content">
+            <h3>{link.name}</h3>
+            <p>{link.desc}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="recent-posts">
+    <div class="section-header">
+      <h2>📖 最近更新</h2>
+      <a href="/posts" class="view-all">查看全部 →</a>
+    </div>
+    {recentPosts.length === 0 ? (
+      <p class="empty">暂无文章，敬请期待！</p>
+    ) : (
+      <div class="posts-grid">
+        {recentPosts.map((post, index) => (
+          <article class="post-card" style={`--delay: ${index * 0.08}s`}>
+            <a href={`/posts/${post.id}/`}>
+              <div class="post-meta">
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+              </div>
+              <h3>{post.data.title}</h3>
+              <p class="post-desc">{post.data.description}</p>
+              <TagBadge tags={post.data.tags || []} />
+            </a>
+          </article>
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    padding: 3rem 2rem;
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, var(--color-primary) 0%, #1d4ed8 100%);
+    border-radius: 16px;
+    color: white;
+    overflow: hidden;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+    min-height: 1.4em;
+  }
+
+  .hero-time {
+    font-size: 1rem;
+    opacity: 0.85;
+    margin-bottom: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-time .greeting {
+    font-weight: 600;
+    opacity: 1;
+  }
+
+  .hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: white;
+    color: var(--color-primary);
+  }
+
+  .btn-primary:hover {
+    background: #f8fafc;
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .section-header h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .view-all {
+    font-size: 0.9rem;
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  .view-all:hover {
+    text-decoration: underline;
+  }
+
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .post-card {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    transition: all 0.3s;
+    opacity: 0;
+    animation: fadeInUp 0.5s ease forwards;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .post-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    transform: translateY(-4px);
+  }
+
+  .post-card a {
+    display: block;
+    padding: 1.5rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .post-card h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .post-card:hover h3 {
+    color: var(--color-primary);
+  }
+
+  .post-card .post-meta {
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+    margin-bottom: 0.5rem;
+  }
+
+  .post-desc {
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--color-text-light);
+    padding: 3rem;
+    background: var(--color-bg-alt);
+    border-radius: 12px;
+  }
+
+  /* Stats Section */
+  .stats-section {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.25rem 2rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .stat-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+  }
+
+  .stat-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+  }
+
+  /* Quick Links Section */
+  .quick-links-section {
+    margin: 2.5rem 0;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 1rem;
+  }
+
+  .quick-links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .quick-link-card {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .quick-link-card:hover {
+    border-color: var(--card-color);
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+
+  .ql-icon {
+    font-size: 1.5rem;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg-alt);
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .ql-content h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.125rem;
+  }
+
+  .ql-content p {
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+  }
+
+  @media (max-width: 768px) {
+    .hero {
+      padding: 3rem 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: 1.75rem;
+    }
+
+    .posts-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-actions {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stats-section {
+      gap: 0.75rem;
+    }
+
+    .stat-card {
+      padding: 1rem 1.25rem;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+    }
+
+    .quick-links-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ defaultSentences: sentences }}>
+  // 将句子配置传给前端
+  const sentences = defaultSentences;
+
+  // Live time - 精确到分钟，生动显示
+  function updateTime() {
+    const el = document.getElementById('live-time');
+    if (!el) return;
+    const now = new Date();
+    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    const hours = now.getHours();
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+
+    // 生动问候语
+    let greeting = '你好';
+    if (hours >= 5 && hours < 9) greeting = '清晨';
+    else if (hours >= 9 && hours < 12) greeting = '上午';
+    else if (hours >= 12 && hours < 14) greeting = '午间';
+    else if (hours >= 14 && hours < 18) greeting = '下午';
+    else if (hours >= 18 && hours < 22) greeting = '傍晚';
+    else greeting = '深夜';
+
+    el.innerHTML = `<span class="greeting">${greeting}</span> · ${hours}:${minutes} · ${weekdays[now.getDay()]}`;
+  }
+  updateTime();
+  setInterval(updateTime, 30000); // 每30秒更新
+
+  // Typewriter effect
+  const subtitleEl = document.getElementById('hero-subtitle');
+  let subIndex = Math.floor(Math.random() * sentences.length);
+  let charIndex = 0;
+  let isDeleting = false;
+  let typeSpeed = 100;
+
+  function typeWriter() {
+    if (!subtitleEl) return;
+    const current = sentences[subIndex];
+
+    if (isDeleting) {
+      subtitleEl.textContent = current.substring(0, charIndex - 1);
+      charIndex--;
+      typeSpeed = 50;
+    } else {
+      subtitleEl.textContent = current.substring(0, charIndex + 1);
+      charIndex++;
+      typeSpeed = 100;
+    }
+
+    if (!isDeleting && charIndex === current.length) {
+      typeSpeed = 3000;
+      isDeleting = true;
+    } else if (isDeleting && charIndex === 0) {
+      isDeleting = false;
+      subIndex = (subIndex + 1) % sentences.length;
+      typeSpeed = 500;
+    }
+
+    setTimeout(typeWriter, typeSpeed);
+  }
+  typeWriter();
+</script>

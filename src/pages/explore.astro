@@ -1,0 +1,458 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = await getCollection('posts');
+const games: any[] = [];
+const gallery = await getCollection('gallery');
+const docs = await getCollection('docs');
+
+// Collect all tags with counts
+const tagCounts = new Map<string, number>();
+
+posts.forEach(post => {
+  post.data.tags.forEach(tag => {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  });
+});
+
+games.forEach(game => {
+  game.data.platform.forEach(tag => {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  });
+});
+
+gallery.forEach(img => {
+  img.data.tags.forEach(tag => {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  });
+});
+
+// Sort by count
+const sortedTags = Array.from(tagCounts.entries())
+  .sort((a, b) => b[1] - a[1]);
+
+// Calculate tag sizes for visualization
+const maxCount = sortedTags.length > 0 ? sortedTags[0][1] : 1;
+const minCount = sortedTags.length > 0 ? sortedTags[sortedTags.length - 1][1] : 1;
+
+function getTagSize(count: number): string {
+  const ratio = maxCount === minCount ? 0.5 : (count - minCount) / (maxCount - minCount);
+  if (ratio < 0.2) return 'small';
+  if (ratio < 0.5) return 'medium';
+  if (ratio < 0.8) return 'large';
+  return 'xlarge';
+}
+---
+
+<BaseLayout title="探索" description="搜索和浏览所有内容">
+  <div class="container">
+    <header class="page-header">
+      <h1>🔍 探索</h1>
+      <div class="search-box">
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="搜索文章、游戏、文档..."
+          autocomplete="off"
+        />
+      </div>
+    </header>
+
+    <div id="search-results" class="results-container">
+      <section class="tags-section">
+        <h2 class="section-title">🏷️ 标签云</h2>
+        {sortedTags.length === 0 ? (
+          <p class="empty">暂无标签</p>
+        ) : (
+          <div class="tag-cloud">
+            {sortedTags.map(([tag, count]) => (
+              <button
+                class={`tag-item size-${getTagSize(count)}`}
+                data-tag={tag}
+                title={`${count} 个条目`}
+              >
+                <span class="tag-name">{tag}</span>
+                <span class="tag-count">{count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section class="quick-links-section">
+        <h2 class="section-title">📚 快速访问</h2>
+        <div class="quick-links">
+          <a href="/posts" class="quick-link-card">
+            <span class="ql-icon">📝</span>
+            <span class="ql-text">博客文章</span>
+            <span class="ql-count">{posts.length} 篇</span>
+          </a>
+          <a href="/games" class="quick-link-card">
+            <span class="ql-icon">🎮</span>
+            <span class="ql-text">游戏中心</span>
+            <span class="ql-count">{games.length} 个</span>
+          </a>
+          <a href="/gallery" class="quick-link-card">
+            <span class="ql-icon">🖼️</span>
+            <span class="ql-text">图片画廊</span>
+            <span class="ql-count">{gallery.length} 张</span>
+          </a>
+          <a href="/docs" class="quick-link-card">
+            <span class="ql-icon">📖</span>
+            <span class="ql-text">Wiki 文档</span>
+            <span class="ql-count">{docs.length} 篇</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 1.5rem;
+  }
+
+  .search-box {
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    border: 2px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  .results-container {
+    min-height: 200px;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .tags-section {
+    margin-bottom: 2.5rem;
+  }
+
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    background: var(--color-bg-alt);
+    border-radius: 12px;
+  }
+
+  .tag-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tag-item:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .tag-name {
+    color: var(--color-text);
+  }
+
+  .tag-count {
+    font-size: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    background: var(--color-bg-alt);
+    border-radius: 10px;
+    color: var(--color-text-light);
+  }
+
+  .size-small .tag-name { font-size: 0.85rem; }
+  .size-medium .tag-name { font-size: 0.95rem; }
+  .size-large .tag-name { font-size: 1.05rem; font-weight: 500; }
+  .size-xlarge .tag-name { font-size: 1.15rem; font-weight: 600; }
+
+  .size-xlarge {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  .size-xlarge .tag-name { color: white; }
+  .size-xlarge .tag-count { background: rgba(255,255,255,0.2); color: white; }
+
+  .quick-links-section {
+    margin-bottom: 2rem;
+  }
+
+  .quick-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .quick-link-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .quick-link-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+
+  .ql-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .ql-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--color-text);
+    margin-bottom: 0.25rem;
+  }
+
+  .ql-count {
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 2rem;
+    color: var(--color-text-light);
+    background: var(--color-bg-alt);
+    border-radius: 12px;
+  }
+
+  /* Search results */
+  .results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .result-item {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .result-item:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .result-type {
+    padding: 0.125rem 0.5rem;
+    background: var(--color-bg-alt);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: var(--color-text-light);
+  }
+
+  .result-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .result-desc {
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    line-height: 1.5;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 3rem;
+    color: var(--color-text-light);
+  }
+
+  .loading {
+    text-align: center;
+    padding: 3rem;
+    color: var(--color-text-light);
+  }
+</style>
+
+<script>
+  const searchInput = document.getElementById('search-input') as HTMLInputElement;
+  const resultsContainer = document.getElementById('search-results');
+
+  let searchTimeout: number;
+
+  async function performSearch(query: string) {
+    if (!query.trim()) {
+      // Show default content
+      resultsContainer.innerHTML = `
+        <section class="tags-section">
+          <h2 class="section-title">🏷️ 标签云</h2>
+          <div class="tag-cloud">${document.querySelector('.tag-cloud')?.outerHTML || '<p class="empty">暂无标签</p>'}</div>
+        </section>
+        <section class="quick-links-section">
+          <h2 class="section-title">📚 快速访问</h2>
+          <div class="quick-links">
+            <a href="/posts" class="quick-link-card">
+              <span class="ql-icon">📝</span>
+              <span class="ql-text">博客文章</span>
+              <span class="ql-count">${document.querySelectorAll('.quick-link-card')[0]?.querySelector('.ql-count')?.textContent || ''}</span>
+            </a>
+            <a href="/games" class="quick-link-card">
+              <span class="ql-icon">🎮</span>
+              <span class="ql-text">游戏中心</span>
+              <span class="ql-count">${document.querySelectorAll('.quick-link-card')[1]?.querySelector('.ql-count')?.textContent || ''}</span>
+            </a>
+            <a href="/gallery" class="quick-link-card">
+              <span class="ql-icon">🖼️</span>
+              <span class="ql-text">图片画廊</span>
+              <span class="ql-count">${document.querySelectorAll('.quick-link-card')[2]?.querySelector('.ql-count')?.textContent || ''}</span>
+            </a>
+            <a href="/docs" class="quick-link-card">
+              <span class="ql-icon">📖</span>
+              <span class="ql-text">Wiki 文档</span>
+              <span class="ql-count">${document.querySelectorAll('.quick-link-card')[3]?.querySelector('.ql-count')?.textContent || ''}</span>
+            </a>
+          </div>
+        </section>
+      `;
+      attachTagListeners();
+      return;
+    }
+
+    resultsContainer.innerHTML = '<p class="loading">搜索中...</p>';
+
+    try {
+      const response = await fetch('/search.json');
+      const data = await response.json();
+
+      const results = data.filter((item: any) => {
+        const searchText = `${item.title} ${item.description} ${item.tags?.join(' ') || ''}`.toLowerCase();
+        return searchText.includes(query.toLowerCase());
+      });
+
+      if (results.length === 0) {
+        resultsContainer.innerHTML = `
+          <div class="no-results">
+            <p>没有找到与 "${query}" 相关的内容</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">尝试使用不同的关键词</p>
+          </div>
+        `;
+        return;
+      }
+
+      const typeLabels: Record<string, string> = {
+        post: '文章',
+        game: '游戏',
+        doc: '文档',
+        gallery: '图片',
+      };
+
+      resultsContainer.innerHTML = `
+        <p style="margin-bottom: 1rem; color: var(--color-text-light);">找到 ${results.length} 个结果</p>
+        <div class="results-list">
+          ${results.map((item: any) => `
+            <a href="${item.url}" class="result-item">
+              <div class="result-header">
+                <span class="result-type">${typeLabels[item.type] || item.type}</span>
+                <span class="result-title">${item.title}</span>
+              </div>
+              <p class="result-desc">${item.description}</p>
+            </a>
+          `).join('')}
+        </div>
+      `;
+    } catch (error) {
+      resultsContainer.innerHTML = '<p class="no-results">搜索失败，请稍后重试</p>';
+    }
+  }
+
+  function attachTagListeners() {
+    document.querySelectorAll('.tag-item').forEach(tag => {
+      tag.addEventListener('click', () => {
+        const tagName = tag.getAttribute('data-tag');
+        if (tagName) {
+          searchInput.value = tagName;
+          performSearch(tagName);
+        }
+      });
+    });
+  }
+
+  searchInput?.addEventListener('input', () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = window.setTimeout(() => {
+      performSearch(searchInput.value);
+    }, 300);
+  });
+
+  // URL-based search
+  const urlParams = new URLSearchParams(window.location.search);
+  const q = urlParams.get('q');
+  if (q) {
+    searchInput.value = q;
+    performSearch(q);
+  } else {
+    attachTagListeners();
+  }
+</script>

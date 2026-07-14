@@ -1,0 +1,256 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="UUID 生成器" description="生成 UUID / GUID">
+  <div class="container">
+    <header class="page-header">
+      <h1>🆔 UUID 生成器</h1>
+      <div class="action-buttons">
+        <button id="btn-generate" class="btn">🔄 生成</button>
+        <button id="btn-copy" class="btn">📋 复制</button>
+        <button id="btn-clear" class="btn btn-secondary">🗑️ 清空</button>
+      </div>
+    </header>
+
+    <div class="options">
+      <label class="option-label">生成数量：</label>
+      <select id="count" class="select">
+        <option value="1">1 个</option>
+        <option value="5">5 个</option>
+        <option value="10" selected>10 个</option>
+        <option value="20">20 个</option>
+      </select>
+      
+      <label class="option-label">版本：</label>
+      <select id="version" class="select">
+        <option value="4" selected>v4 (随机)</option>
+        <option value="1">v1 (时间戳)</option>
+        <option value="7">v7 (有序时间戳)</option>
+      </select>
+    </div>
+
+    <div class="uuid-list">
+      <textarea id="output" class="output-area" readonly placeholder="点击「生成」按钮获取 UUID..."></textarea>
+    </div>
+
+    <div id="message" class="message hidden"></div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .btn {
+    padding: 0.5rem 1rem;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover {
+    background: var(--color-primary-dark);
+  }
+
+  .btn-secondary {
+    background: var(--color-bg-alt);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--color-primary);
+  }
+
+  .options {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .option-label {
+    font-size: 0.9rem;
+    color: var(--color-text);
+  }
+
+  .select {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 0.9rem;
+  }
+
+  .select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  .output-area {
+    width: 100%;
+    height: 300px;
+    padding: 1rem;
+    font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    resize: vertical;
+  }
+
+  .output-area:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  .message {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  .message.success {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .hidden {
+    display: none;
+  }
+</style>
+
+<script>
+  function generateUUIDv4(): string {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = Math.random() * 16 | 0;
+      const v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+
+  function generateUUIDv1(): string {
+    const now = Date.now();
+    const clockSeq = (Math.random() * 0x3fff) >>> 0;
+    const node = (Math.random() * 0xffffffffffff) >>> 0;
+    
+    const tl = ((now & 0xff) << 24) | ((now & 0xff00) << 8) | ((now & 0xff0000) >>> 8) | ((now & 0xff000000) >>> 24);
+    const tm = ((now & 0xff00000000) >>> 8) | ((now & 0xff0000000000) << 8) | ((now & 0xff000000000000) >>> 8);
+    const th = ((now & 0xff00000000000000) >>> 8) | 0x1000;
+    
+    const ts = new Date(now);
+    const mtime = ts.getTime();
+    const nt = (mtime - 12219292800000) * 10000;
+    
+    return formatUUIDv1(
+      ((tl >> 16) & 0xff) + ((tl >> 8) & 0xff) * 0x100 + (tl & 0xff) * 0x10000,
+      ((tl >> 24)) + ((tm >> 8) & 0xff) * 0x100 + (tm & 0xff) * 0x10000,
+      ((tm >> 16) & 0xff) + ((th >> 8) & 0xff) * 0x100 + (th & 0xff) * 0x10000,
+      ((clockSeq >> 8) & 0xff) + (clockSeq & 0xff) * 0x100,
+      (node >> 40) & 0xff, (node >> 32) & 0xff, (node >> 24) & 0xff, (node >> 16) & 0xff, (node >> 8) & 0xff, node & 0xff
+    );
+  }
+
+  function formatUUIDv1(time_low: number, time_mid: number, time_hi_and_version: number, clock_seq: number, node0: number, node1: number, node2: number, node3: number, node4: number, node5: number): string {
+    const hex = (n: number, len: number) => n.toString(16).padStart(len, '0');
+    return `${hex(time_low, 8)}-${hex(time_mid, 4)}-${hex(time_hi_and_version, 4)}-${hex(clock_seq, 4)}-${hex(node0, 2)}${hex(node1, 2)}${hex(node2, 2)}${hex(node3, 2)}${hex(node4, 2)}${hex(node5, 2)}`;
+  }
+
+  function generateUUIDv7(): string {
+    const now = Date.now();
+    const rand = () => Math.random() * 0xffff | 0;
+    const rand2 = () => Math.random() * 0xffff | 0;
+    
+    const ts = now;
+    const tl = (ts & 0xffffffff) >>> 0;
+    const th = ((ts >> 32) & 0x0fff) | 0x7000;
+    
+    const clockSeq = (Math.random() * 0x3fff) | 0x8000;
+    const tlh = ((tl >> 16) & 0xffff);
+    const tll = tl & 0xffff;
+    const thh = ((th >> 8) & 0xff);
+    const thl = th & 0xff;
+    const csh = (clockSeq >> 8) & 0xff;
+    const csl = clockSeq & 0xff;
+    
+    const hex = (n: number, len: number) => n.toString(16).padStart(len, '0');
+    return `${hex(tll, 4)}${hex(tlh, 4)}-${hex(thl, 2)}${hex(thh, 2)}-${hex(csl, 2)}${hex(csh, 2)}-${hex(rand() >> 4, 3)}-${hex(rand2(), 12)}`;
+  }
+
+  function generate() {
+    const count = parseInt((document.getElementById('count') as HTMLSelectElement).value);
+    const version = (document.getElementById('version') as HTMLSelectElement).value;
+    const output = document.getElementById('output') as HTMLTextAreaElement;
+    
+    const uuids: string[] = [];
+    for (let i = 0; i < count; i++) {
+      switch (version) {
+        case '1': uuids.push(generateUUIDv1()); break;
+        case '7': uuids.push(generateUUIDv7()); break;
+        default: uuids.push(generateUUIDv4());
+      }
+    }
+    
+    output.value = uuids.join('\n');
+  }
+
+  function copy() {
+    const output = document.getElementById('output') as HTMLTextAreaElement;
+    if (!output.value) return;
+    navigator.clipboard.writeText(output.value).then(() => {
+      showMessage('✅ 已复制到剪贴板', 'success');
+    });
+  }
+
+  function clear() {
+    const output = document.getElementById('output') as HTMLTextAreaElement;
+    output.value = '';
+  }
+
+  function showMessage(text: string, type: 'success' | 'error' = 'success') {
+    const msg = document.getElementById('message');
+    msg.textContent = text;
+    msg.className = `message ${type}`;
+  }
+
+  document.getElementById('btn-generate').addEventListener('click', generate);
+  document.getElementById('btn-copy').addEventListener('click', copy);
+  document.getElementById('btn-clear').addEventListener('click', clear);
+
+  // Generate on load
+  generate();
+</script>

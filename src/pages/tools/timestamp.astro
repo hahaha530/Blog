@@ -1,0 +1,297 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="时间戳转换" description="Unix 时间戳与日期时间互相转换">
+  <div class="container">
+    <header class="page-header">
+      <h1>⏰ 时间戳转换</h1>
+      <div class="action-buttons">
+        <button id="btn-now" class="btn">🕐 当前时间</button>
+        <button id="btn-to-ts" class="btn">📅 日期→戳</button>
+        <button id="btn-to-date" class="btn">🔢 戳→日期</button>
+        <button id="btn-copy" class="btn">📋 复制</button>
+      </div>
+    </header>
+
+    <div class="converter-grid">
+      <div class="input-group">
+        <label>Unix 时间戳（秒）</label>
+        <input type="number" id="timestamp-sec" placeholder="例如：1717084800" />
+      </div>
+      
+      <div class="input-group">
+        <label>Unix 时间戳（毫秒）</label>
+        <input type="number" id="timestamp-ms" placeholder="例如：1717084800000" />
+      </div>
+      
+      <div class="input-group full">
+        <label>日期时间</label>
+        <input type="datetime-local" id="datetime-local" />
+      </div>
+      
+      <div class="input-group full">
+        <label>ISO 8601 格式</label>
+        <input type="text" id="datetime-iso" placeholder="例如：2024-05-30T12:00:00Z" />
+      </div>
+    </div>
+
+    <div class="quick-now">
+      <h3>📌 常用时间点</h3>
+      <div class="quick-buttons">
+        <button class="quick-btn" data-offset="0">现在</button>
+        <button class="quick-btn" data-offset="86400">+1 天</button>
+        <button class="quick-btn" data-offset="604800">+1 周</button>
+        <button class="quick-btn" data-offset="2592000">+30 天</button>
+        <button class="quick-btn" data-offset="-86400">-1 天</button>
+        <button class="quick-btn" data-offset="-604800">-1 周</button>
+      </div>
+    </div>
+
+    <div id="message" class="message hidden"></div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 1rem;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 0.5rem 1rem;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover {
+    background: var(--color-primary-dark);
+  }
+
+  .converter-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .input-group.full {
+    grid-column: 1 / -1;
+  }
+
+  .input-group label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .input-group input {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 0.95rem;
+  }
+
+  .input-group input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  .quick-now {
+    background: var(--color-bg-alt);
+    padding: 1.25rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .quick-now h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 1rem;
+  }
+
+  .quick-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .quick-btn {
+    padding: 0.375rem 0.875rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .quick-btn:hover {
+    border-color: var(--color-primary);
+  }
+
+  .message {
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  .message.success {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  @media (max-width: 500px) {
+    .converter-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const tsSec = document.getElementById('timestamp-sec') as HTMLInputElement;
+  const tsMs = document.getElementById('timestamp-ms') as HTMLInputElement;
+  const dtLocal = document.getElementById('datetime-local') as HTMLInputElement;
+  const dtIso = document.getElementById('datetime-iso') as HTMLInputElement;
+  const message = document.getElementById('message');
+
+  function showMessage(text: string, type: 'success' | 'error' = 'success') {
+    message.textContent = text;
+    message.className = `message ${type}`;
+  }
+
+  function updateFromTimestamp() {
+    const ts = parseInt(tsSec.value);
+    if (!isNaN(ts)) {
+      const date = new Date(ts * 1000);
+      dtLocal.value = formatDateTimeLocal(date);
+      dtIso.value = date.toISOString();
+      tsMs.value = String(ts * 1000);
+    }
+  }
+
+  function updateFromMs() {
+    const ts = parseInt(tsMs.value);
+    if (!isNaN(ts)) {
+      const date = new Date(ts);
+      dtLocal.value = formatDateTimeLocal(date);
+      dtIso.value = date.toISOString();
+      tsSec.value = String(Math.floor(ts / 1000));
+    }
+  }
+
+  function updateFromLocal() {
+    const val = dtLocal.value;
+    if (val) {
+      const date = new Date(val);
+      const ts = Math.floor(date.getTime() / 1000);
+      tsSec.value = String(ts);
+      tsMs.value = String(date.getTime());
+      dtIso.value = date.toISOString();
+    }
+  }
+
+  function updateFromIso() {
+    const val = dtIso.value;
+    if (val) {
+      const date = new Date(val);
+      if (!isNaN(date.getTime())) {
+        const ts = Math.floor(date.getTime() / 1000);
+        tsSec.value = String(ts);
+        tsMs.value = String(date.getTime());
+        dtLocal.value = formatDateTimeLocal(date);
+      }
+    }
+  }
+
+  function formatDateTimeLocal(date: Date): string {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function setNow() {
+    const now = Date.now();
+    const date = new Date(now);
+    tsSec.value = String(Math.floor(now / 1000));
+    tsMs.value = String(now);
+    dtLocal.value = formatDateTimeLocal(date);
+    dtIso.value = date.toISOString();
+    showMessage('✅ 已设置为当前时间', 'success');
+  }
+
+  function copyResult() {
+    const text = dtIso.value;
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      showMessage('✅ 已复制到剪贴板', 'success');
+    });
+  }
+
+  function addOffset(seconds: number) {
+    const now = Math.floor(Date.now() / 1000) + seconds;
+    const date = new Date(now * 1000);
+    tsSec.value = String(now);
+    tsMs.value = String(now * 1000);
+    dtLocal.value = formatDateTimeLocal(date);
+    dtIso.value = date.toISOString();
+  }
+
+  // Event listeners
+  tsSec.addEventListener('input', updateFromTimestamp);
+  tsMs.addEventListener('input', updateFromMs);
+  dtLocal.addEventListener('input', updateFromLocal);
+  dtIso.addEventListener('input', updateFromIso);
+
+  document.getElementById('btn-now').addEventListener('click', setNow);
+  document.getElementById('btn-to-ts').addEventListener('click', updateFromLocal);
+  document.getElementById('btn-to-date').addEventListener('click', updateFromMs);
+  document.getElementById('btn-copy').addEventListener('click', copyResult);
+
+  document.querySelectorAll('.quick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const offset = parseInt(btn.getAttribute('data-offset') || '0');
+      addOffset(offset);
+      showMessage(`✅ 已${offset >= 0 ? '加' : '减'}${Math.abs(offset)}秒`, 'success');
+    });
+  });
+
+  // Initialize with current time
+  setNow();
+</script>

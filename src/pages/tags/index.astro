@@ -1,0 +1,268 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = await getCollection('posts');
+const games: any[] = [];
+const gallery = await getCollection('gallery');
+
+// Collect all tags with counts
+const tagCounts = new Map<string, number>();
+
+posts.forEach(post => {
+  post.data.tags.forEach(tag => {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  });
+});
+
+games.forEach(game => {
+  game.data.platform.forEach(tag => {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  });
+});
+
+gallery.forEach(img => {
+  img.data.tags.forEach(tag => {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  });
+});
+
+// Sort by count
+const sortedTags = Array.from(tagCounts.entries())
+  .sort((a, b) => b[1] - a[1]);
+
+// Calculate tag sizes for visualization
+const maxCount = sortedTags.length > 0 ? sortedTags[0][1] : 1;
+const minCount = sortedTags.length > 0 ? sortedTags[sortedTags.length - 1][1] : 1;
+
+function getTagSize(count: number): string {
+  const ratio = maxCount === minCount ? 0.5 : (count - minCount) / (maxCount - minCount);
+  if (ratio < 0.2) return 'small';
+  if (ratio < 0.5) return 'medium';
+  if (ratio < 0.8) return 'large';
+  return 'xlarge';
+}
+---
+
+<BaseLayout title="标签云" description="所有内容的标签索引">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">标签云</h1>
+      <p class="page-desc">共 {sortedTags.length} 个标签</p>
+    </header>
+
+    {sortedTags.length === 0 ? (
+      <div class="empty-state">
+        <div class="empty-icon">🏷️</div>
+        <p>暂无标签</p>
+      </div>
+    ) : (
+      <div class="tag-cloud">
+        {sortedTags.map(([tag, count]) => (
+          <a
+            href={`/gallery?tag=${encodeURIComponent(tag)}`}
+            class={`tag-item size-${getTagSize(count)}`}
+            title={`${count} 个条目`}
+          >
+            <span class="tag-name">{tag}</span>
+            <span class="tag-count">{count}</span>
+          </a>
+        ))}
+      </div>
+    )}
+
+    <section class="tag-categories">
+      <h2 class="section-title">标签分类</h2>
+      <div class="category-list">
+        <div class="category-item">
+          <h3>📝 博客标签</h3>
+          <div class="category-tags">
+            {[...new Set(posts.flatMap(p => p.data.tags))].sort().map(tag => (
+              <a href={`/gallery?tag=${encodeURIComponent(tag)}`} class="category-tag">
+                {tag}
+              </a>
+            ))}
+          </div>
+        </div>
+        <div class="category-item">
+          <h3>🎮 游戏平台</h3>
+          <div class="category-tags">
+            {[...new Set(games.flatMap(g => g.data.platform))].sort().map(platform => (
+              <span class="category-tag">{platform}</span>
+            ))}
+          </div>
+        </div>
+        <div class="category-item">
+          <h3>🖼️ 画廊标签</h3>
+          <div class="category-tags">
+            {[...new Set(gallery.flatMap(g => g.data.tags))].sort().map(tag => (
+              <a href={`/gallery?tag=${encodeURIComponent(tag)}`} class="category-tag">
+                {tag}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    margin-bottom: 2.5rem;
+    text-align: center;
+  }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .page-desc {
+    color: var(--color-text-light);
+  }
+
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2rem;
+    background: var(--color-bg-alt);
+    border-radius: 16px;
+    margin-bottom: 2.5rem;
+  }
+
+  .tag-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .tag-item:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .tag-name {
+    color: var(--color-text);
+  }
+
+  .tag-count {
+    font-size: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    background: var(--color-bg-alt);
+    border-radius: 10px;
+    color: var(--color-text-light);
+  }
+
+  /* Tag sizes */
+  .size-small .tag-name {
+    font-size: 0.85rem;
+  }
+
+  .size-medium .tag-name {
+    font-size: 0.95rem;
+  }
+
+  .size-large .tag-name {
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  .size-xlarge .tag-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .size-xlarge {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  .size-xlarge .tag-name {
+    color: white;
+  }
+
+  .size-xlarge .tag-count {
+    background: rgba(255,255,255,0.2);
+    color: white;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--color-bg-alt);
+    border-radius: 12px;
+  }
+
+  .empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .tag-categories {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .category-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .category-item h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.75rem;
+  }
+
+  .category-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .category-tag {
+    padding: 0.25rem 0.75rem;
+    background: var(--color-bg-alt);
+    border-radius: 16px;
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  a.category-tag:hover {
+    background: var(--color-primary);
+    color: white;
+  }
+</style>

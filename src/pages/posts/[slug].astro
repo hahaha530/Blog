@@ -1,0 +1,249 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import TagBadge from '../../components/TagBadge.astro';
+import Comments from '../../components/Comments.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('zh-CN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+}
+
+// 计算阅读时间（按每分钟400字计算）
+function estimateReadingTime(content: string): number {
+  const chineseChars = (content.match(/[\u4e00-\u9fa5]/g) || []).length;
+  const englishWords = (content.replace(/[\u4e00-\u9fa5]/g, ' ').match(/\b[a-zA-Z]+\b/g) || []).length;
+  const totalChars = chineseChars + englishWords * 2; // 英文单词按2个字符算
+  return Math.max(1, Math.ceil(totalChars / 400));
+}
+
+const readingTime = estimateReadingTime(post.body || '');
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <!-- 阅读进度条 -->
+  <div class="reading-progress" id="reading-progress"></div>
+  
+  <article class="post">
+    <header class="post-header">
+      <h1>{post.data.title}</h1>
+      <div class="post-meta">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {formatDate(post.data.pubDate)}
+        </time>
+        <span class="reading-time">{readingTime} 分钟阅读</span>
+        {post.data.updatedDate && (
+          <span class="updated">
+            (更新于 {formatDate(post.data.updatedDate)})
+          </span>
+        )}
+      </div>
+      <TagBadge tags={post.data.tags || []} />
+    </header>
+    
+    <div class="post-content">
+      <Content />
+    </div>
+  </article>
+
+  <nav class="post-nav">
+    <a href="/" class="back-link">← 返回首页</a>
+    <div class="share-buttons">
+      <span class="share-label">分享:</span>
+      <button class="share-btn" id="share-weibo" title="分享到微博">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.739 5.443zM9.05 17.219c-.384.616-1.208.884-1.829.602-.612-.279-.793-.991-.406-1.593.387-.603 1.213-.861 1.83-.601.62.263.82.972.405 1.592zm1.152-1.108c-.141.237-.449.353-.689.253-.236-.099-.313-.378-.177-.609.138-.231.436-.346.676-.245.239.099.325.392.19.601zm.176-2.719c-1.893-.493-4.033.45-4.857 2.118-.836 1.704-.026 3.591 1.887 4.21 1.983.64 4.318-.341 5.132-2.179.8-1.793-.201-3.642-2.162-4.149zm4.949-.979c-.346-.105-.579-.18-.405-.584.378-.882 1.252-1.47 2.165-1.602.396-.056.714.175.844.57.149.453-.12.788-.514.873-.088.019-.175.035-.263.053-.346.068-.69.175-.996.325-.597.292-.975.773-.831 1.362-.5.295-1.118.292-1.602-.092.115-.334.33-.632.602-.905z"/></svg>
+      </button>
+      <button class="share-btn" id="share-twitter" title="分享到 X">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </button>
+      <button class="share-btn" id="share-copy" title="复制链接">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <Comments slug={post.id} title={post.data.title} />
+</BaseLayout>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 3px;
+    background: var(--color-primary);
+    z-index: 1000;
+    transition: width 0.1s ease-out;
+  }
+
+  .post {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 2rem;
+  }
+
+  .post-header {
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .post-header h1 {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .post-meta {
+    color: var(--color-text-light);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .reading-time {
+    color: var(--color-primary);
+  }
+
+  .updated {
+    margin-left: 0.5rem;
+  }
+
+  .post-content {
+    line-height: 1.8;
+  }
+
+  .post-nav {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .back-link {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .post-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .share-buttons {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .share-label {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    margin-right: 0.25rem;
+  }
+
+  .share-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--color-text-light);
+    transition: all 0.2s;
+  }
+
+  .share-btn:hover {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
+  }
+
+  .share-btn.copied {
+    background: #22c55e;
+    border-color: #22c55e;
+    color: white;
+  }
+</style>
+
+<script>
+  const progressBar = document.getElementById('reading-progress');
+  
+  function updateProgress() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    if (progressBar) {
+      progressBar.style.width = Math.min(progress, 100) + '%';
+    }
+  }
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+  // Share functionality
+  const shareWeibo = document.getElementById('share-weibo');
+  const shareTwitter = document.getElementById('share-twitter');
+  const shareCopy = document.getElementById('share-copy');
+
+  if (shareWeibo) {
+    shareWeibo.addEventListener('click', () => {
+      const url = encodeURIComponent(window.location.href);
+      const title = encodeURIComponent(document.title);
+      window.open(`https://service.weibo.com/share/share.php?url=${url}&title=${title}`, '_blank');
+    });
+  }
+
+  if (shareTwitter) {
+    shareTwitter.addEventListener('click', () => {
+      const url = encodeURIComponent(window.location.href);
+      const title = encodeURIComponent(document.title);
+      window.open(`https://twitter.com/intent/tweet?url=${url}&text=${title}`, '_blank');
+    });
+  }
+
+  if (shareCopy) {
+    shareCopy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        shareCopy.classList.add('copied');
+        shareCopy.title = '已复制!';
+        setTimeout(() => {
+          shareCopy.classList.remove('copied');
+          shareCopy.title = '复制链接';
+        }, 2000);
+      } catch (err) {
+        console.error('Failed to copy:', err);
+      }
+    });
+  }
+</script>

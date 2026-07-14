@@ -1,0 +1,228 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="JSON 格式化" description="JSON 格式化、压缩和校验工具">
+  <div class="container">
+    <header class="page-header">
+      <h1>📋 JSON 格式化</h1>
+      <div class="action-buttons">
+        <button id="btn-format" class="btn">✨ 格式化</button>
+        <button id="btn-minify" class="btn">⏩ 压缩</button>
+        <button id="btn-copy" class="btn">📋 复制</button>
+        <button id="btn-clear" class="btn btn-secondary">🗑️ 清空</button>
+      </div>
+    </header>
+
+    <div class="editor-container">
+      <div class="editor-wrapper">
+        <textarea id="input" class="editor" placeholder="在此粘贴 JSON 数据..."></textarea>
+      </div>
+      <div class="editor-wrapper">
+        <textarea id="output" class="editor" readonly placeholder="格式化后的结果..."></textarea>
+      </div>
+    </div>
+
+    <div id="message" class="message hidden"></div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 0.5rem 1rem;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover {
+    background: var(--color-primary-dark);
+  }
+
+  .btn-secondary {
+    background: var(--color-bg-alt);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--color-primary);
+  }
+
+  .editor-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .editor-wrapper {
+    position: relative;
+  }
+
+  .editor-label {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--color-text-light);
+    z-index: 1;
+  }
+
+  .editor {
+    width: 100%;
+    height: 450px;
+    padding: 1rem;
+    font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    resize: vertical;
+  }
+
+  .editor:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  .message {
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  .message.error {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .message.success {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .editor-container {
+      grid-template-columns: 1fr;
+    }
+    
+    .editor {
+      height: 300px;
+    }
+  }
+</style>
+
+<script>
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const output = document.getElementById('output') as HTMLTextAreaElement;
+  const message = document.getElementById('message');
+
+  function showMessage(text: string, type: 'error' | 'success') {
+    message.textContent = text;
+    message.className = `message ${type}`;
+  }
+
+  function format() {
+    const text = input.value.trim();
+    if (!text) {
+      showMessage('请输入 JSON 数据', 'error');
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(text);
+      output.value = JSON.stringify(parsed, null, 2);
+      showMessage('✅ 格式化成功', 'success');
+    } catch (e) {
+      const error = e as Error;
+      showMessage(`❌ JSON 解析错误: ${error.message}`, 'error');
+    }
+  }
+
+  function minify() {
+    const text = input.value.trim();
+    if (!text) {
+      showMessage('请输入 JSON 数据', 'error');
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(text);
+      output.value = JSON.stringify(parsed);
+      showMessage('✅ 压缩成功', 'success');
+    } catch (e) {
+      const error = e as Error;
+      showMessage(`❌ JSON 解析错误: ${error.message}`, 'error');
+    }
+  }
+
+  function copy() {
+    const text = output.value;
+    if (!text) {
+      showMessage('没有内容可复制', 'error');
+      return;
+    }
+
+    navigator.clipboard.writeText(text).then(() => {
+      showMessage('✅ 已复制到剪贴板', 'success');
+    }).catch(() => {
+      showMessage('❌ 复制失败', 'error');
+    });
+  }
+
+  function clear() {
+    input.value = '';
+    output.value = '';
+    message.classList.add('hidden');
+    input.focus();
+  }
+
+  document.getElementById('btn-format').addEventListener('click', format);
+  document.getElementById('btn-minify').addEventListener('click', minify);
+  document.getElementById('btn-copy').addEventListener('click', copy);
+  document.getElementById('btn-clear').addEventListener('click', clear);
+
+  // Auto-format on paste
+  input.addEventListener('paste', () => {
+    setTimeout(format, 0);
+  });
+</script>

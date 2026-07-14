@@ -1,0 +1,391 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const docs = await getCollection('docs');
+const categories = [...new Set(docs.map(d => d.data.category))];
+
+const docsByCategory = categories.reduce((acc, cat) => {
+  acc[cat] = docs
+    .filter(d => d.data.category === cat)
+    .sort((a, b) => a.data.order - b.data.order);
+  return acc;
+}, {});
+
+const categoryNames: Record<string, string> = {
+  guide: '使用指南',
+  api: 'API 参考',
+  tutorial: '教程',
+  reference: '参考资料',
+  general: '通用文档',
+};
+
+const categoryIcons: Record<string, string> = {
+  guide: '📖',
+  api: '🔧',
+  tutorial: '🎓',
+  reference: '📋',
+  general: '📄',
+};
+
+const sortedCategories = categories.sort((a, b) => {
+  const order = ['guide', 'tutorial', 'api', 'reference', 'general'];
+  const aIdx = order.indexOf(a);
+  const bIdx = order.indexOf(b);
+  return (aIdx === -1 ? 999 : aIdx) - (bIdx === -1 ? 999 : bIdx);
+});
+---
+
+<BaseLayout title="Wiki 文档中心" description="知识库与文档索引">
+  <div class="container">
+    <header class="page-header">
+      <h1>📖 Wiki 文档中心</h1>
+      <p class="page-desc">知识库 · 文档索引 · 协作百科</p>
+    </header>
+
+    {docs.length === 0 ? (
+      <div class="empty-state">
+        <div class="empty-icon">📚</div>
+        <h2>暂无文档</h2>
+        <p>在 <code>src/content/docs/</code> 目录下添加 Markdown 文件来创建 Wiki 条目</p>
+      </div>
+    ) : (
+      <div class="wiki-layout">
+        <aside class="wiki-sidebar">
+          <div class="sidebar-card">
+            <h3>📑 文档分类</h3>
+            <nav class="category-nav">
+              {sortedCategories.map(cat => (
+                <a href={`#category-${cat}`} class="category-link">
+                  <span class="cat-icon">{categoryIcons[cat] || '📄'}</span>
+                  <span class="cat-name">{categoryNames[cat] || cat}</span>
+                  <span class="cat-count">{docsByCategory[cat].length}</span>
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          <div class="sidebar-card">
+            <h3>🔍 快捷搜索</h3>
+            <input type="text" id="wiki-search" class="wiki-search" placeholder="搜索文档..." />
+          </div>
+        </aside>
+
+        <main class="wiki-content">
+          {sortedCategories.map(cat => (
+            <section id={`category-${cat}`} class="category-section">
+              <div class="category-header">
+                <span class="category-icon">{categoryIcons[cat] || '📄'}</span>
+                <h2>{categoryNames[cat] || cat}</h2>
+                <span class="category-count">{docsByCategory[cat].length} 篇</span>
+              </div>
+              
+              <div class="wiki-cards">
+                {docsByCategory[cat].map(doc => (
+                  <a href={`/docs/${doc.id}`} class="wiki-card">
+                    <div class="wiki-card-icon">
+                      {categoryIcons[cat] || '📄'}
+                    </div>
+                    <div class="wiki-card-content">
+                      <h3>{doc.data.title}</h3>
+                      <p>{doc.data.description}</p>
+                    </div>
+                    <span class="wiki-card-arrow">→</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          ))}
+        </main>
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .page-desc {
+    color: var(--color-text-light);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--color-bg-alt);
+    border-radius: 12px;
+  }
+
+  .empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .empty-state h2 {
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-state p {
+    color: var(--color-text-light);
+  }
+
+  .empty-state code {
+    background: var(--color-bg);
+    padding: 0.125rem 0.375rem;
+    border-radius: 4px;
+  }
+
+  .wiki-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 2rem;
+  }
+
+  .wiki-sidebar {
+    position: sticky;
+    top: 1rem;
+    height: fit-content;
+  }
+
+  .sidebar-card {
+    background: var(--color-bg-alt);
+    padding: 1.25rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .sidebar-card h3 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .category-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .category-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--color-text);
+    transition: background 0.15s;
+  }
+
+  .category-link:hover {
+    background: var(--color-bg);
+  }
+
+  .cat-icon {
+    font-size: 1.1rem;
+  }
+
+  .cat-name {
+    flex: 1;
+    font-size: 0.9rem;
+  }
+
+  .cat-count {
+    font-size: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    background: var(--color-bg);
+    border-radius: 10px;
+    color: var(--color-text-light);
+  }
+
+  .wiki-search {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 0.9rem;
+  }
+
+  .wiki-search:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  .wiki-content {
+    min-width: 0;
+  }
+
+  .category-section {
+    margin-bottom: 2.5rem;
+    scroll-margin-top: 1rem;
+  }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--color-primary);
+  }
+
+  .category-icon {
+    font-size: 1.5rem;
+  }
+
+  .category-header h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+    flex: 1;
+  }
+
+  .category-count {
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+    padding: 0.25rem 0.75rem;
+    background: var(--color-bg-alt);
+    border-radius: 12px;
+  }
+
+  .wiki-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .wiki-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .wiki-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    transform: translateX(4px);
+  }
+
+  .wiki-card-icon {
+    font-size: 1.75rem;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg-alt);
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .wiki-card-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wiki-card-content h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.25rem;
+  }
+
+  .wiki-card-content p {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .wiki-card-arrow {
+    color: var(--color-primary);
+    font-size: 1.25rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .wiki-card:hover .wiki-card-arrow {
+    opacity: 1;
+  }
+
+  @media (max-width: 900px) {
+    .wiki-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .wiki-sidebar {
+      position: static;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .sidebar-card {
+      margin-bottom: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .wiki-sidebar {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  // Wiki search functionality
+  const searchInput = document.getElementById('wiki-search') as HTMLInputElement;
+  const wikiCards = document.querySelectorAll('.wiki-card');
+
+  searchInput?.addEventListener('input', () => {
+    const query = searchInput.value.toLowerCase();
+    wikiCards.forEach(card => {
+      const title = card.querySelector('h3').textContent.toLowerCase();
+      const desc = card.querySelector('p').textContent.toLowerCase();
+      const match = title.includes(query) || desc.includes(query);
+      (card as HTMLElement).style.display = match ? 'flex' : 'none';
+    });
+
+    // Hide empty categories
+    document.querySelectorAll('.category-section').forEach(section => {
+      const visibleCards = section.querySelectorAll('.wiki-card[style=""], .wiki-card:not([style])');
+      const hasVisible = Array.from(visibleCards).some(card => (card as HTMLElement).style.display !== 'none');
+      (section as HTMLElement).style.display = hasVisible ? 'block' : 'none';
+    });
+  });
+</script>

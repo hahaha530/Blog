@@ -1,0 +1,198 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = await getCollection('posts');
+const sortedPosts = posts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+// Group by year
+const postsByYear = sortedPosts.reduce((acc, post) => {
+  const year = post.data.pubDate.getFullYear();
+  if (!acc[year]) acc[year] = [];
+  acc[year].push(post);
+  return acc;
+}, {} as Record<number, typeof posts>);
+
+const years = Object.keys(postsByYear)
+  .map(Number)
+  .sort((a, b) => b - a);
+---
+
+<BaseLayout title="文章归档" description="所有文章的归档，按年份整理">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">文章归档</h1>
+      <p class="page-desc">共 {posts.length} 篇文章，按时间整理</p>
+    </header>
+
+    <div class="timeline">
+      {years.map(year => (
+        <div class="year-group">
+          <div class="year-marker">
+            <span class="year-number">{year}</span>
+            <span class="year-count">{postsByYear[year].length} 篇</span>
+          </div>
+          <div class="year-posts">
+            {postsByYear[year].map(post => (
+              <a href={`/posts/${post.id}`} class="post-item">
+                <span class="post-date">
+                  {post.data.pubDate.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })}
+                </span>
+                <span class="post-title">{post.data.title}</span>
+                {post.data.tags.length > 0 && (
+                  <span class="post-tag">{post.data.tags[0]}</span>
+                )}
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .page-desc {
+    color: var(--color-text-light);
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 5rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--color-border);
+  }
+
+  .year-group {
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .year-group::before {
+    content: '';
+    position: absolute;
+    left: -2rem;
+    top: 0.5rem;
+    width: 12px;
+    height: 12px;
+    background: var(--color-primary);
+    border-radius: 50%;
+    transform: translateX(-5px);
+  }
+
+  .year-marker {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-left: 0.5rem;
+  }
+
+  .year-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .year-count {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+  }
+
+  .year-posts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .post-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 1rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .post-item:hover {
+    border-color: var(--color-primary);
+    transform: translateX(4px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .post-date {
+    flex-shrink: 0;
+    width: 3rem;
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    text-align: center;
+    padding: 0.25rem 0.5rem;
+    background: var(--color-bg-alt);
+    border-radius: 4px;
+  }
+
+  .post-title {
+    flex: 1;
+    color: var(--color-text);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .post-tag {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--color-text-light);
+    padding: 0.125rem 0.5rem;
+    background: var(--color-bg-alt);
+    border-radius: 4px;
+  }
+
+  @media (max-width: 600px) {
+    .timeline {
+      padding-left: 1.5rem;
+    }
+
+    .timeline::before {
+      left: 3.5rem;
+    }
+
+    .year-group::before {
+      left: -1.5rem;
+    }
+
+    .post-date {
+      width: 2.5rem;
+      font-size: 0.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="游戏中心" description="可玩的游戏项目展示">
+  <div class="container">
+    <header class="page-header">
+      <h1>🎮 游戏中心</h1>
+      <p class="page-desc">精选 Web 游戏项目，直接在浏览器中游玩</p>
+    </header>
+
+    <section class="playable-section">
+      <h2 class="section-title">🎮 直接游玩</h2>
+      <div class="playable-grid">
+        <a href="/games/minesweeper" class="playable-card">
+          <div class="play-icon">💣</div>
+          <h3>扫雷</h3>
+          <p>经典 Windows 扫雷，考验逻辑推理</p>
+          <span class="play-btn">开始游戏 →</span>
+        </a>
+        <a href="/games/2048" class="playable-card">
+          <div class="play-icon">🔢</div>
+          <h3>2048</h3>
+          <p>滑动拼图，合并数字达到 2048</p>
+          <span class="play-btn">开始游戏 →</span>
+        </a>
+        <a href="/games/tetris" class="playable-card">
+          <div class="play-icon">🧱</div>
+          <h3>俄罗斯方块</h3>
+          <p>经典消除游戏，挑战高分</p>
+          <span class="play-btn">开始游戏 →</span>
+        </a>
+        <a href="/games/snake" class="playable-card">
+          <div class="play-icon">🐍</div>
+          <h3>贪吃蛇</h3>
+          <p>经典贪吃蛇，童年回忆</p>
+          <span class="play-btn">开始游戏 →</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .page-desc {
+    color: var(--color-text-light);
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  .playable-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .playable-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 2rem;
+    background: linear-gradient(135deg, var(--color-primary) 0%, #1d4ed8 100%);
+    border-radius: 16px;
+    text-decoration: none;
+    color: white;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .playable-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(37, 99, 235, 0.3);
+  }
+
+  .play-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+
+  .playable-card h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .playable-card p {
+    font-size: 0.95rem;
+    opacity: 0.9;
+    margin-bottom: 1.5rem;
+  }
+
+  .play-btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background: white;
+    color: var(--color-primary);
+    border-radius: 8px;
+    font-weight: 600;
+    transition: transform 0.2s;
+  }
+
+  .playable-card:hover .play-btn {
+    transform: scale(1.05);
+  }
+</style>

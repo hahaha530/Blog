@@ -1,0 +1,261 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="搜索" description="搜索站点内容">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">搜索</h1>
+      <div class="search-box">
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="输入关键词搜索..."
+          autocomplete="off"
+        />
+        <button id="search-btn" class="search-btn">🔍</button>
+      </div>
+    </header>
+
+    <div id="search-results" class="results-container">
+      <p class="search-hint">输入关键词开始搜索...</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 1.5rem;
+  }
+
+  .search-box {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .search-input {
+    flex: 1;
+    padding: 0.875rem 1.25rem;
+    font-size: 1rem;
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  .search-btn {
+    padding: 0.875rem 1.5rem;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .search-btn:hover {
+    background: var(--color-primary-dark);
+  }
+
+  .results-container {
+    min-height: 200px;
+  }
+
+  .search-hint {
+    text-align: center;
+    color: var(--color-text-light);
+    padding: 3rem;
+  }
+
+  .results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .result-item {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .result-item:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .result-type {
+    padding: 0.125rem 0.5rem;
+    background: var(--color-bg-alt);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: var(--color-text-light);
+  }
+
+  .result-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .result-desc {
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+  }
+
+  .result-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .result-tag {
+    padding: 0.125rem 0.5rem;
+    background: var(--color-bg-alt);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: var(--color-text-light);
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 3rem;
+    color: var(--color-text-light);
+  }
+
+  .loading {
+    text-align: center;
+    padding: 3rem;
+    color: var(--color-text-light);
+  }
+</style>
+
+<script>
+  const searchInput = document.getElementById('search-input') as HTMLInputElement;
+  const searchBtn = document.getElementById('search-btn');
+  const resultsContainer = document.getElementById('search-results');
+
+  let searchTimeout: number;
+  let currentQuery = '';
+
+  async function performSearch(query: string) {
+    if (!query.trim()) {
+      resultsContainer.innerHTML = '<p class="search-hint">输入关键词开始搜索...</p>';
+      return;
+    }
+
+    resultsContainer.innerHTML = '<p class="loading">搜索中...</p>';
+
+    try {
+      const response = await fetch('/search.json');
+      const data = await response.json();
+
+      const results = data.filter((item: any) => {
+        const searchText = `${item.title} ${item.description} ${item.tags?.join(' ') || ''}`.toLowerCase();
+        return searchText.includes(query.toLowerCase());
+      });
+
+      if (results.length === 0) {
+        resultsContainer.innerHTML = `
+          <div class="no-results">
+            <p>没有找到与 "${query}" 相关的内容</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">尝试使用不同的关键词</p>
+          </div>
+        `;
+        return;
+      }
+
+      const typeLabels: Record<string, string> = {
+        post: '文章',
+        game: '游戏',
+        doc: '文档',
+        gallery: '图片',
+      };
+
+      resultsContainer.innerHTML = `
+        <p style="margin-bottom: 1rem; color: var(--color-text-light);">找到 ${results.length} 个结果</p>
+        <div class="results-list">
+          ${results.map((item: any) => `
+            <a href="${item.url}" class="result-item">
+              <div class="result-header">
+                <span class="result-type">${typeLabels[item.type] || item.type}</span>
+                <span class="result-title">${item.title}</span>
+              </div>
+              <p class="result-desc">${item.description}</p>
+              ${item.tags && item.tags.length > 0 ? `
+                <div class="result-tags">
+                  ${item.tags.slice(0, 5).map((tag: string) => `<span class="result-tag">${tag}</span>`).join('')}
+                </div>
+              ` : ''}
+            </a>
+          `).join('')}
+        </div>
+      `;
+    } catch (error) {
+      resultsContainer.innerHTML = '<p class="no-results">搜索失败，请稍后重试</p>';
+    }
+  }
+
+  searchInput?.addEventListener('input', () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = window.setTimeout(() => {
+      currentQuery = searchInput.value;
+      performSearch(currentQuery);
+    }, 300);
+  });
+
+  searchBtn?.addEventListener('click', () => {
+    currentQuery = searchInput.value;
+    performSearch(currentQuery);
+  });
+
+  searchInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      currentQuery = searchInput.value;
+      performSearch(currentQuery);
+    }
+  });
+
+  // URL-based search
+  const urlParams = new URLSearchParams(window.location.search);
+  const q = urlParams.get('q');
+  if (q) {
+    searchInput.value = q;
+    performSearch(q);
+  }
+</script>

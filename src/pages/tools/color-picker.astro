@@ -1,0 +1,447 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="颜色选择器" description="拾取颜色，生成各种格式的颜色代码">
+  <div class="container">
+    <header class="page-header">
+      <h1>🎨 颜色选择器</h1>
+    </header>
+
+    <div class="picker-layout">
+      <div class="color-preview" id="color-preview"></div>
+      
+      <div class="controls">
+        <div class="control-group">
+          <label>红色</label>
+          <input type="range" id="r" min="0" max="255" value="59" />
+          <span id="r-val">59</span>
+        </div>
+        <div class="control-group">
+          <label>绿色</label>
+          <input type="range" id="g" min="0" max="255" value="130" />
+          <span id="g-val">130</span>
+        </div>
+        <div class="control-group">
+          <label>蓝色</label>
+          <input type="range" id="b" min="0" max="255" value="246" />
+          <span id="b-val">246</span>
+        </div>
+        <div class="control-group">
+          <label>透明度</label>
+          <input type="range" id="a" min="0" max="100" value="100" />
+          <span id="a-val">100%</span>
+        </div>
+        
+        <div class="control-group">
+          <label>十六进制</label>
+          <input type="text" id="hex-input" value="#3b82f6" class="text-input" />
+        </div>
+      </div>
+    </div>
+
+    <div class="color-formats">
+      <div class="format-card">
+        <label>HEX</label>
+        <div class="format-output">
+          <code id="format-hex">#3b82f6</code>
+          <button class="copy-btn" data-target="format-hex">📋</button>
+        </div>
+      </div>
+      
+      <div class="format-card">
+        <label>RGB</label>
+        <div class="format-output">
+          <code id="format-rgb">rgb(59, 130, 246)</code>
+          <button class="copy-btn" data-target="format-rgb">📋</button>
+        </div>
+      </div>
+      
+      <div class="format-card">
+        <label>RGBA</label>
+        <div class="format-output">
+          <code id="format-rgba">rgba(59, 130, 246, 1)</code>
+          <button class="copy-btn" data-target="format-rgba">📋</button>
+        </div>
+      </div>
+      
+      <div class="format-card">
+        <label>HSL</label>
+        <div class="format-output">
+          <code id="format-hsl">hsl(217, 91%, 60%)</code>
+          <button class="copy-btn" data-target="format-hsl">📋</button>
+        </div>
+      </div>
+      
+      <div class="format-card">
+        <label>HSLA</label>
+        <div class="format-output">
+          <code id="format-hsla">hsla(217, 91%, 60%, 1)</code>
+          <button class="copy-btn" data-target="format-hsla">📋</button>
+        </div>
+      </div>
+      
+      <div class="format-card">
+        <label>CSS 变量</label>
+        <div class="format-output">
+          <code id="format-css">--color-accent: #3b82f6;</code>
+          <button class="copy-btn" data-target="format-css">📋</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="presets">
+      <h3>🎯 预设颜色</h3>
+      <div class="preset-grid" id="preset-grid"></div>
+    </div>
+
+    <div id="message" class="message hidden"></div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .picker-layout {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .color-preview {
+    width: 150px;
+    height: 150px;
+    border-radius: 12px;
+    border: 2px solid var(--color-border);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .control-group {
+    display: grid;
+    grid-template-columns: 60px 1fr 45px;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .control-group label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .control-group input[type="range"] {
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--color-bg-alt);
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .control-group input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  .control-group span {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-text);
+    text-align: right;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: monospace;
+    font-size: 0.9rem;
+  }
+
+  .text-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  .color-formats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .format-card {
+    background: var(--color-bg-alt);
+    padding: 1rem;
+    border-radius: 8px;
+  }
+
+  .format-card label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-text-light);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+  }
+
+  .format-output {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .format-output code {
+    font-family: 'SF Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--color-text);
+    word-break: break-all;
+  }
+
+  .copy-btn {
+    padding: 0.25rem 0.5rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--color-primary);
+  }
+
+  .presets {
+    background: var(--color-bg-alt);
+    padding: 1.25rem;
+    border-radius: 12px;
+  }
+
+  .presets h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 1rem;
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .preset-color {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .preset-color:hover {
+    transform: scale(1.1);
+    border-color: var(--color-text);
+  }
+
+  .message {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  .message.success {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .picker-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .color-preview {
+      width: 100%;
+      height: 120px;
+    }
+  }
+</style>
+
+<script>
+  const rInput = document.getElementById('r') as HTMLInputElement;
+  const gInput = document.getElementById('g') as HTMLInputElement;
+  const bInput = document.getElementById('b') as HTMLInputElement;
+  const aInput = document.getElementById('a') as HTMLInputElement;
+  const hexInput = document.getElementById('hex-input') as HTMLInputElement;
+  const colorPreview = document.getElementById('color-preview');
+
+  let r = 59, g = 130, b = 246, a = 1;
+  let isUpdating = false;
+
+  function rgbToHex(r: number, g: number, b: number): string {
+    return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  function hexToRgb(hex: string): [number, number, number] | null {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)] : null;
+  }
+
+  function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0;
+    const l = (max + min) / 2;
+
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+        case g: h = ((b - r) / d + 2) / 6; break;
+        case b: h = ((r - g) / d + 4) / 6; break;
+      }
+    }
+
+    return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+  }
+
+  function updateColor() {
+    if (isUpdating) return;
+    
+    const previewColor = a < 1 ? `rgba(${r}, ${g}, ${b}, ${a})` : rgbToHex(r, g, b);
+    colorPreview.style.background = previewColor;
+    
+    document.getElementById('r-val').textContent = String(r);
+    document.getElementById('g-val').textContent = String(g);
+    document.getElementById('b-val').textContent = String(b);
+    document.getElementById('a-val').textContent = `${Math.round(a * 100)}%`;
+    
+    const hex = rgbToHex(r, g, b);
+    hexInput.value = hex;
+    
+    const [h, s, l] = rgbToHsl(r, g, b);
+    
+    document.getElementById('format-hex').textContent = hex.toUpperCase();
+    document.getElementById('format-rgb').textContent = `rgb(${r}, ${g}, ${b})`;
+    document.getElementById('format-rgba').textContent = `rgba(${r}, ${g}, ${b}, ${a})`;
+    document.getElementById('format-hsl').textContent = `hsl(${h}, ${s}%, ${l}%)`;
+    document.getElementById('format-hsla').textContent = `hsla(${h}, ${s}%, ${l}%, ${a})`;
+    document.getElementById('format-css').textContent = `--color-accent: ${hex};`;
+  }
+
+  function updateFromSliders() {
+    r = parseInt(rInput.value);
+    g = parseInt(gInput.value);
+    b = parseInt(bInput.value);
+    a = parseInt(aInput.value) / 100;
+    updateColor();
+  }
+
+  function updateFromHex() {
+    const hex = hexInput.value.trim();
+    const rgb = hexToRgb(hex);
+    if (rgb) {
+      isUpdating = true;
+      [r, g, b] = rgb;
+      rInput.value = String(r);
+      gInput.value = String(g);
+      bInput.value = String(b);
+      isUpdating = false;
+      updateColor();
+    }
+  }
+
+  rInput.addEventListener('input', updateFromSliders);
+  gInput.addEventListener('input', updateFromSliders);
+  bInput.addEventListener('input', updateFromSliders);
+  aInput.addEventListener('input', updateFromSliders);
+  hexInput.addEventListener('change', updateFromHex);
+
+  // Copy buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-target');
+      const codeEl = document.getElementById(targetId);
+      if (codeEl) {
+        navigator.clipboard.writeText(codeEl.textContent).then(() => {
+          showMessage('✅ 已复制到剪贴板', 'success');
+        });
+      }
+    });
+  });
+
+  // Preset colors
+  const presets = [
+    '#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899',
+    '#f8fafc', '#e2e8f0', '#94a3b8', '#64748b', '#475569', '#1e293b', '#0f172a', '#000000',
+    '#fee2e2', '#ffedd5', '#fef9c3', '#dcfce7', '#ccfbf1', '#dbeafe', '#ede9fe', '#fce7f3',
+    '#b91c1c', '#c2410c', '#a16207', '#15803d', '#0d9488', '#1d4ed8', '#6d28d9', '#be185d',
+  ];
+
+  const presetGrid = document.getElementById('preset-grid');
+  presets.forEach(color => {
+    const div = document.createElement('div');
+    div.className = 'preset-color';
+    div.style.background = color;
+    div.title = color;
+    div.addEventListener('click', () => {
+      const rgb = hexToRgb(color);
+      if (rgb) {
+        isUpdating = true;
+        [r, g, b] = rgb;
+        rInput.value = String(r);
+        gInput.value = String(g);
+        bInput.value = String(b);
+        isUpdating = false;
+        updateColor();
+      }
+    });
+    presetGrid.appendChild(div);
+  });
+
+  function showMessage(text: string, type: 'success' = 'success') {
+    const msg = document.getElementById('message');
+    msg.textContent = text;
+    msg.className = `message ${type}`;
+  }
+
+  updateColor();
+</script>

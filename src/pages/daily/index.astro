@@ -1,0 +1,286 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const now = new Date();
+const today = now.toLocaleDateString('zh-CN', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  weekday: 'long'
+}).replace(' ', '');
+
+const timeSlots = [
+  { hour: '06:00', activity: '晨跑 / 早餐', icon: '🌅' },
+  { hour: '08:00', activity: '开始工作', icon: '💻' },
+  { hour: '12:00', activity: '午餐休息', icon: '🍜' },
+  { hour: '14:00', activity: '下午工作', icon: '⚡' },
+  { hour: '18:00', activity: '下班时间', icon: '🌆' },
+  { hour: '20:00', activity: '学习 / 娱乐', icon: '📚' },
+  { hour: '22:00', activity: '准备休息', icon: '😴' },
+];
+
+const quote = "生活不止眼前的代码，还有诗和远方。";
+---
+
+<BaseLayout title="日常" description="日常生活记录">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">📅 日常</h1>
+      <p class="today-date">{today}</p>
+    </header>
+
+    <section class="daily-section">
+      <h2 class="section-title">⏰ 今日时间线</h2>
+      <div class="timeline">
+        {timeSlots.map((slot, i) => (
+          <div class="time-item" style={`--delay: ${i * 0.1}s`}>
+            <div class="time-marker">
+              <span class="time-icon">{slot.icon}</span>
+              <span class="time-hour">{slot.hour}</span>
+            </div>
+            <div class="time-content">
+              <p class="time-activity">{slot.activity}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="daily-section">
+      <h2 class="section-title">💭 今日语录</h2>
+      <blockquote class="daily-quote">
+        <p>{quote}</p>
+      </blockquote>
+    </section>
+
+    <section class="daily-section">
+      <h2 class="section-title">📊 当前状态</h2>
+      <div class="status-grid">
+        <div class="status-card">
+          <span class="status-icon">🔋</span>
+          <span class="status-label">电量</span>
+          <span class="status-value">--%</span>
+        </div>
+        <div class="status-card">
+          <span class="status-icon">💰</span>
+          <span class="status-label">天气</span>
+          <span class="status-value">--</span>
+        </div>
+        <div class="status-card">
+          <span class="status-icon">🌡️</span>
+          <span class="status-label">温度</span>
+          <span class="status-value">--°C</span>
+        </div>
+        <div class="status-card">
+          <span class="status-icon">💧</span>
+          <span class="status-label">饮水</span>
+          <span class="status-value">--ml</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="daily-section">
+      <h2 class="section-title">🎯 快捷记录</h2>
+      <div class="quick-actions">
+        <button class="action-btn" onclick="alert('功能开发中...')">📝 记笔记</button>
+        <button class="action-btn" onclick="alert('功能开发中...')">🏃 运动</button>
+        <button class="action-btn" onclick="alert('功能开发中...')">💊 喝水</button>
+        <button class="action-btn" onclick="alert('功能开发中...')">😴 睡眠</button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 700px;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-radius: 16px;
+  }
+
+  [data-theme="dark"] .page-header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0d1117 100%);
+  }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .today-date {
+    color: var(--color-text-light);
+    font-size: 1rem;
+  }
+
+  .daily-section {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .time-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    opacity: 0;
+    animation: fadeIn 0.4s ease forwards;
+    animation-delay: var(--delay);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .time-marker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 100px;
+  }
+
+  .time-icon {
+    font-size: 1.1rem;
+  }
+
+  .time-hour {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text-light);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .time-content {
+    flex: 1;
+    padding: 0.5rem 1rem;
+    background: var(--color-bg-alt);
+    border-radius: 8px;
+  }
+
+  .time-activity {
+    font-size: 0.9rem;
+    color: var(--color-text);
+  }
+
+  .daily-quote {
+    background: var(--color-bg-alt);
+    border-left: 4px solid var(--color-primary);
+    padding: 1.25rem 1.5rem;
+    border-radius: 0 12px 12px 0;
+    margin: 0;
+  }
+
+  .daily-quote p {
+    font-size: 1rem;
+    color: var(--color-text);
+    font-style: italic;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1rem;
+  }
+
+  .status-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.25rem;
+    background: var(--color-bg-alt);
+    border-radius: 12px;
+    gap: 0.5rem;
+  }
+
+  .status-icon {
+    font-size: 1.5rem;
+  }
+
+  .status-label {
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+  }
+
+  .status-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .action-btn {
+    padding: 0.75rem 1.25rem;
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .action-btn:hover {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 640px) {
+    .time-marker {
+      min-width: 70px;
+    }
+
+    .status-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
+
+<script>
+  // 可以在这里添加动态功能，如获取天气、电量等
+  async function updateBattery() {
+    try {
+      if ('getBattery' in navigator) {
+        const battery = await (navigator as any).getBattery();
+        const level = Math.round(battery.level * 100);
+        const valEl = document.querySelector('.status-card:first-child .status-value');
+        if (valEl) valEl.textContent = level + '%';
+      }
+    } catch (e) {}
+  }
+  updateBattery();
+</script>

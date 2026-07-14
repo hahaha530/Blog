@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { slug: 'minesweeper' }, props: { game: { id: 'minesweeper', name: '扫雷', icon: '💣' } } },
+    { params: { slug: '2048' }, props: { game: { id: '2048', name: '2048', icon: '🧩' } } },
+    { params: { slug: 'tetris' }, props: { game: { id: 'tetris', name: '俄罗斯方块', icon: '🧱' } } },
+    { params: { slug: 'snake' }, props: { game: { id: 'snake', name: '贪吃蛇', icon: '🐍' } } },
+  ];
+}
+
+const { game } = Astro.props;
+---
+
+<BaseLayout title={`🎮 ${game.name}`} description={`${game.name} - 可玩的 Web 游戏`}>
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">🎮 游戏中心</h1>
+      <p class="page-desc">选择一款游戏开始玩吧</p>
+    </header>
+
+    <div class="games-grid">
+      <a href="/games/minesweeper" class="game-card">
+        <span class="game-icon">💣</span>
+        <span class="game-name">扫雷</span>
+        <span class="game-desc">经典扫雷游戏</span>
+      </a>
+
+      <a href="/games/2048" class="game-card">
+        <span class="game-icon">🧩</span>
+        <span class="game-name">2048</span>
+        <span class="game-desc">数字合并游戏</span>
+      </a>
+
+      <a href="/games/tetris" class="game-card">
+        <span class="game-icon">🧱</span>
+        <span class="game-name">俄罗斯方块</span>
+        <span class="game-desc">经典俄罗斯方块</span>
+      </a>
+
+      <a href="/games/snake" class="game-card">
+        <span class="game-icon">🐍</span>
+        <span class="game-name">贪吃蛇</span>
+        <span class="game-desc">童年回忆</span>
+      </a>
+    </div>
+
+    <div class="back-link">
+      <a href="/other">← 返回其他</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 800px;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .page-desc {
+    color: var(--color-text-light);
+  }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .game-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 2rem 1.5rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    text-decoration: none;
+    transition: all 0.25s;
+  }
+
+  .game-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+  }
+
+  .game-icon {
+    font-size: 2.5rem;
+  }
+
+  .game-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .game-desc {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+  }
+
+  .back-link {
+    text-align: center;
+    margin-top: 2.5rem;
+  }
+
+  .back-link a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  .back-link a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 640px) {
+    .games-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

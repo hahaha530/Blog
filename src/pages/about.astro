@@ -1,0 +1,483 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = await getCollection('posts');
+const games: any[] = [];
+const docs = await getCollection('docs');
+
+const postCount = posts.length;
+const gameCount = games.length;
+const docCount = docs.length;
+
+// Get recent posts for activity section
+const recentPosts = posts
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+function formatRelativeDate(date: Date) {
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  if (days === 0) return '今天';
+  if (days === 1) return '昨天';
+  if (days < 7) return `${days} 天前`;
+  if (days < 30) return `${Math.floor(days / 7)} 周前`;
+  return date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+}
+---
+
+<BaseLayout title="关于我" description="个人介绍与站点信息">
+  <div class="container">
+    <div class="about-card">
+      <div class="avatar-section">
+        <div class="avatar">👨‍💻</div>
+        <h1 class="name">技术探索者</h1>
+        <p class="bio">热爱技术，专注开发，偶尔写写博客</p>
+      </div>
+
+      <div class="stats-section">
+        <div class="stat-item">
+          <span class="stat-value">{postCount}</span>
+          <span class="stat-label">博客文章</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{gameCount}</span>
+          <span class="stat-label">游戏作品</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{docCount}</span>
+          <span class="stat-label">技术文档</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h2 class="section-title">关于这个站点</h2>
+      <p class="intro-text">
+        这是一个用 <a href="https://astro.build" target="_blank" rel="noopener">Astro</a> 构建的综合性个人站点，
+        包含博客、游戏展示、文档中心和图片画廊。Astro 采用"Island Architecture"，
+        默认只发送 HTML，JavaScript 按需加载，非常适合内容类网站。
+      </p>
+
+      <div class="features-grid">
+        <div class="feature-item">
+          <span class="feature-icon">📝</span>
+          <div class="feature-content">
+            <h3>博客</h3>
+            <p>记录技术探索与思考，涵盖前端开发、后端技术等多个领域</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">🎮</span>
+          <div class="feature-content">
+            <h3>游戏</h3>
+            <p>独立开发的游戏作品，展示游戏开发成果</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">📚</span>
+          <div class="feature-content">
+            <h3>文档</h3>
+            <p>技术文档与使用指南，方便查阅和参考</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">🖼️</span>
+          <div class="feature-content">
+            <h3>画廊</h3>
+            <p>图片作品集，记录生活中的美好瞬间</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h2 class="section-title">技术栈</h2>
+      <div class="tech-categories">
+        <div class="tech-category">
+          <h3>核心框架</h3>
+          <div class="tech-tags">
+            <span class="tech-tag">Astro 6.3.5</span>
+            <span class="tech-tag">MDX</span>
+            <span class="tech-tag">TypeScript</span>
+          </div>
+        </div>
+        <div class="tech-category">
+          <h3>样式与设计</h3>
+          <div class="tech-tags">
+            <span class="tech-tag">原生 CSS</span>
+            <span class="tech-tag">CSS 变量</span>
+            <span class="tech-tag">响应式设计</span>
+          </div>
+        </div>
+        <div class="tech-category">
+          <h3>功能集成</h3>
+          <div class="tech-tags">
+            <span class="tech-tag">RSS 订阅</span>
+            <span class="tech-tag">Sitemap</span>
+            <span class="tech-tag">SEO 优化</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h2 class="section-title">快速导航</h2>
+      <div class="quick-nav">
+        <a href="/posts" class="nav-item">
+          <span class="nav-icon">📖</span>
+          <span class="nav-text">阅读博客</span>
+        </a>
+        <a href="/games" class="nav-item">
+          <span class="nav-icon">🎮</span>
+          <span class="nav-text">浏览游戏</span>
+        </a>
+        <a href="/docs" class="nav-item">
+          <span class="nav-icon">📚</span>
+          <span class="nav-text">查阅文档</span>
+        </a>
+        <a href="/gallery" class="nav-item">
+          <span class="nav-icon">🖼️</span>
+          <span class="nav-text">欣赏图片</span>
+        </a>
+        <a href="/sitemap" class="nav-item">
+          <span class="nav-icon">🗺️</span>
+          <span class="nav-text">站点地图</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h2 class="section-title">最近动态</h2>
+      <div class="activity-list">
+        {recentPosts.map(post => (
+          <a href={`/posts/${post.id}/`} class="activity-item">
+            <div class="activity-icon">📝</div>
+            <div class="activity-content">
+              <span class="activity-title">{post.data.title}</span>
+              <span class="activity-meta">{formatRelativeDate(post.data.pubDate)}</span>
+            </div>
+          </a>
+        ))}
+        {recentPosts.length === 0 && (
+          <p class="empty-text">暂无动态</p>
+        )}
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h2 class="section-title">联系我</h2>
+      <p class="contact-text">
+        如果你有任何问题或建议，欢迎通过以下方式与我交流：
+      </p>
+      <div class="contact-methods">
+        <a href="/rss.xml" class="contact-item" target="_blank">
+          <span class="contact-icon">📡</span>
+          <span>RSS 订阅</span>
+        </a>
+        <a href="/sitemap-index.xml" class="contact-item" target="_blank">
+          <span class="contact-icon">🗺️</span>
+          <span>Sitemap</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .about-card {
+    background: linear-gradient(135deg, var(--color-primary) 0%, #1d4ed8 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+  }
+
+  .avatar {
+    width: 80px;
+    height: 80px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    margin: 0 auto 1rem;
+  }
+
+  .name {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .bio {
+    opacity: 0.9;
+    margin-bottom: 1.5rem;
+  }
+
+  .stats-section {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+
+  .content-card {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 1.75rem;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .intro-text {
+    line-height: 1.8;
+    color: var(--color-text-light);
+    margin-bottom: 1.5rem;
+  }
+
+  .intro-text a {
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  .intro-text a:hover {
+    text-decoration: underline;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .feature-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--color-bg-alt);
+    border-radius: 8px;
+  }
+
+  .feature-icon {
+    font-size: 1.5rem;
+  }
+
+  .feature-content h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.375rem;
+  }
+
+  .feature-content p {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    line-height: 1.5;
+  }
+
+  .tech-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .tech-category h3 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-light);
+    margin-bottom: 0.75rem;
+  }
+
+  .tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tech-tag {
+    padding: 0.375rem 0.875rem;
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: var(--color-text);
+  }
+
+  .quick-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 0.5rem;
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .nav-item:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+  }
+
+  .nav-icon {
+    font-size: 1.5rem;
+  }
+
+  .nav-text {
+    font-size: 0.75rem;
+    color: var(--color-text);
+  }
+
+  .contact-text {
+    color: var(--color-text-light);
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  .contact-methods {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .contact-item:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  /* Activity List */
+  .activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .activity-item {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.875rem;
+    background: var(--color-bg-alt);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .activity-item:hover {
+    background: var(--color-bg);
+    transform: translateX(4px);
+  }
+
+  .activity-icon {
+    font-size: 1.25rem;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg);
+    border-radius: 8px;
+  }
+
+  .activity-content {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .activity-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .activity-meta {
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+    white-space: nowrap;
+  }
+
+  .empty-text {
+    text-align: center;
+    color: var(--color-text-light);
+    padding: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .features-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .quick-nav {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .stats-section {
+      gap: 1.5rem;
+    }
+  }
+</style>
